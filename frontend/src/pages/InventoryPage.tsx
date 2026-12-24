@@ -500,7 +500,7 @@ export function InventoryPage() {
               />
             )
           ) : (
-            <div className="overflow-hidden rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] shadow-xs">
+            <div className="overflow-hidden rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] shadow-sm">
               <div className="overflow-x-auto">
                 <table className="min-w-full divide-y divide-[var(--wf-border)] text-left text-sm">
                   <thead className="bg-[var(--wf-surface-muted)] text-xs font-semibold uppercase tracking-wide text-[var(--wf-ink-muted)]">
@@ -539,6 +539,7 @@ export function InventoryPage() {
                           <td className="px-4 py-3">
                             <StatusBadge
                               status={low ? 'STOCK_BAS' : 'STOCK_OK'}
+                              label={low ? 'Stock bas' : 'En stock'}
                             />
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -580,7 +581,7 @@ export function InventoryPage() {
         </div>
 
         {/* Right col: Dish Recipe Composition (Pattern 3 & Pattern 6) */}
-        <aside className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-xs">
+        <aside className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <Link2
               className="h-5 w-5 text-[var(--wf-accent)]"

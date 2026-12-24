@@ -618,10 +618,10 @@ export function OrdersPage() {
                     type="button"
                     onClick={() => setSelectedId(order.id)}
                     aria-pressed={isSelected}
-                    className={`w-full rounded-xl border p-4 text-left transition-colors ${
+                    className={`w-full rounded-2xl border p-4 text-left transition-all ${
                       isSelected
-                        ? 'border-[var(--wf-accent)] bg-[var(--wf-accent-soft)]/30 shadow-xs'
-                        : 'border-[var(--wf-border)] bg-[var(--wf-surface)] hover:bg-[var(--wf-bg)]'
+                        ? 'border-[var(--wf-accent)] bg-[var(--wf-accent-soft)]/50 shadow-sm'
+                        : 'border-[var(--wf-border)] bg-[var(--wf-surface)] shadow-2xs hover:shadow-sm'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -657,27 +657,27 @@ export function OrdersPage() {
           {selectedOrder && (
             <section
               aria-label={`Détails de la commande #${selectedOrder.id}`}
-              className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-2xs lg:col-span-7"
+              className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-6 shadow-sm lg:col-span-7"
             >
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--wf-border)] pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-dashed border-[var(--wf-border)] pb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[var(--wf-ink)]">
+                  <h2 className="font-display text-xl font-bold text-[var(--wf-ink)]">
                     Commande #{selectedOrder.id} — {selectedOrder.nomClient}
                   </h2>
                   <p className="mt-1 text-sm text-[var(--wf-ink-muted)]">
                     Tél : {selectedOrder.telephoneClient} · Créée le{' '}
                     {formatDateTime(selectedOrder.dateHeureCommande)}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <StatusBadge status={selectedOrder.statut} />
                     <StatusBadge status={selectedOrder.typeCommande} />
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs uppercase tracking-wide text-[var(--wf-ink-muted)]">
-                    Total serveur
+                <div className="rounded-2xl bg-[var(--wf-accent-soft)] px-4 py-2.5 text-right">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--wf-ink-muted)]">
+                    Total addition
                   </p>
-                  <p className="text-2xl font-bold text-[var(--wf-accent-hover)]">
+                  <p className="font-mono text-2xl font-extrabold text-[var(--wf-accent-hover)]">
                     {formatCurrency(selectedOrder.total)}
                   </p>
                 </div>
@@ -994,8 +994,31 @@ export function OrdersPage() {
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--wf-border)] pt-3">
-            <p className="text-sm font-semibold text-[var(--wf-ink)]">
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                { value: 'SUR_PLACE', label: '🍽️ Sur place' },
+                { value: 'A_EMPORTER', label: '🛍️ À emporter' },
+                { value: 'LIVRAISON', label: '🛵 En livraison' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setPosType(opt.value)}
+                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+                  posType === opt.value
+                    ? 'border-[var(--wf-accent)] bg-[var(--wf-accent-soft)] text-[var(--wf-accent-hover)] shadow-2xs'
+                    : 'border-[var(--wf-border)] bg-[var(--wf-bg)] text-[var(--wf-ink-muted)] hover:bg-[var(--wf-surface-muted)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between border-t border-dashed border-[var(--wf-border)] pt-3">
+            <p className="font-mono text-sm font-bold text-[var(--wf-ink)]">
               Total estimé : {formatCurrency(posEstimatedTotal)}
             </p>
             <div className="flex gap-2">

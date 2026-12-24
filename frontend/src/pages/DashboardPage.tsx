@@ -46,11 +46,11 @@ import type {
 } from '../types/api';
 
 const STATUT_CHART_COLORS: Record<StatutCommande, string> = {
-  EN_ATTENTE: '#d97706',
-  EN_PREPARATION: '#2563eb',
-  PRETE: '#4f46e5',
-  LIVREE: '#059669',
-  ANNULEE: '#dc2626',
+  EN_ATTENTE: '#f59e0b',
+  EN_PREPARATION: '#EA580C',
+  PRETE: '#0d9488',
+  LIVREE: '#16A34A',
+  ANNULEE: '#E11D48',
 };
 
 function getErrorMessage(err: unknown): string {
@@ -305,14 +305,16 @@ export function DashboardPage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-[var(--wf-ink-muted)]">
+        <div className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm transition-all hover:shadow-md">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--wf-ink-muted)]">
             <span>Chiffre d&apos;affaires total</span>
-            <Banknote className="h-4 w-4 text-[var(--wf-accent)]" aria-hidden="true" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--wf-accent-soft)] text-[var(--wf-accent)]">
+              <Banknote className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
           <p
             data-testid="kpi-total-revenu"
-            className="mt-2 text-2xl font-bold tabular-nums text-[var(--wf-ink)]"
+            className="mt-3 font-display text-2xl font-extrabold tabular-nums text-[var(--wf-ink)]"
           >
             {loading ? '—' : formatCurrency(revenuStats.totalRevenu)}
           </p>
@@ -321,17 +323,16 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-[var(--wf-ink-muted)]">
+        <div className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm transition-all hover:shadow-md">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--wf-ink-muted)]">
             <span>Nombre de commandes</span>
-            <ShoppingBag
-              className="h-4 w-4 text-[var(--wf-accent)]"
-              aria-hidden="true"
-            />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--wf-accent-soft)] text-[var(--wf-accent)]">
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
           <p
             data-testid="kpi-nombre-commandes"
-            className="mt-2 text-2xl font-bold tabular-nums text-[var(--wf-ink)]"
+            className="mt-3 font-display text-2xl font-extrabold tabular-nums text-[var(--wf-ink)]"
           >
             {loading ? '—' : String(revenuStats.nombreCommandes ?? 0)}
           </p>
@@ -340,40 +341,45 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-[var(--wf-ink-muted)]">
+        <div className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm transition-all hover:shadow-md">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--wf-ink-muted)]">
             <span>Ingrédients en stock bas</span>
-            <AlertTriangle
-              className={`h-4 w-4 ${
-                stockBas.length > 0 ? 'text-red-600' : 'text-emerald-600'
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+                stockBas.length > 0
+                  ? 'bg-rose-50 text-[#E11D48]'
+                  : 'bg-[#DCFCE7] text-[#16A34A]'
               }`}
-              aria-hidden="true"
-            />
+            >
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
           <p
             data-testid="kpi-stock-bas"
-            className="mt-2 text-2xl font-bold tabular-nums text-[var(--wf-ink)]"
+            className="mt-3 font-display text-2xl font-extrabold tabular-nums text-[var(--wf-ink)]"
           >
             {loading ? '—' : String(stockBas.length)}
           </p>
           <p className="mt-1 text-xs text-[var(--wf-ink-muted)]">
             <Link
               to="/inventory"
-              className="font-medium text-[var(--wf-accent)] hover:underline"
+              className="font-semibold text-[var(--wf-accent)] hover:underline"
             >
-              Voir l&apos;inventaire
+              Voir le stock
             </Link>
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-[var(--wf-ink-muted)]">
+        <div className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm transition-all hover:shadow-md">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--wf-ink-muted)]">
             <span>Livraisons actives / Livreurs</span>
-            <Bike className="h-4 w-4 text-[var(--wf-accent)]" aria-hidden="true" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#16A34A]">
+              <Bike className="h-4 w-4" aria-hidden="true" />
+            </span>
           </div>
           <p
             data-testid="kpi-live-deliveries"
-            className="mt-2 text-2xl font-bold tabular-nums text-[var(--wf-ink)]"
+            className="mt-3 font-display text-2xl font-extrabold tabular-nums text-[var(--wf-ink)]"
           >
             {loading
               ? '—'
@@ -437,15 +443,15 @@ export function DashboardPage() {
                     yAxisId="left"
                     dataKey="quantiteVendue"
                     name="Quantité vendue"
-                    fill="#b45309"
-                    radius={[4, 4, 0, 0]}
+                    fill="#EA580C"
+                    radius={[6, 6, 0, 0]}
                   />
                   <Bar
                     yAxisId="right"
                     dataKey="chiffreAffaires"
                     name="Chiffre d'affaires (DT)"
-                    fill="#0f766e"
-                    radius={[4, 4, 0, 0]}
+                    fill="#16A34A"
+                    radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>

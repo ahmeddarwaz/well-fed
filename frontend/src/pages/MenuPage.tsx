@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Pencil, Plus, RotateCcw, Tag, Trash2, UtensilsCrossed } from 'lucide-react';
+import {
+  Flame,
+  Leaf,
+  Minus,
+  Pencil,
+  Plus,
+  RotateCcw,
+  ShoppingBag,
+  Sparkles,
+  Tag,
+  Trash2,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { ApiError } from '../api/client';
 import {
   assignPlatCategory,
@@ -17,13 +29,18 @@ import {
   updateCategorie,
   updatePlat,
 } from '../api/menu';
-import { PageHeader } from '../components/layout/PageHeader';
 import { AlertBanner } from '../components/ui/AlertBanner';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Modal } from '../components/ui/Modal';
 import { StatusBadge } from '../components/ui/StatusBadge';
+import { useCart } from '../context/CartContext';
 import { formatCurrency } from '../utils/currency';
+import {
+  FOOD_IMAGE_URLS,
+  getCulinaryTags,
+  getFoodImageUrl,
+} from '../utils/foodImages';
 import type { Categorie, Plat } from '../types/api';
 
 type DishFilter =
@@ -43,6 +60,15 @@ function getErrorMessage(err: unknown): string {
 }
 
 export function MenuPage() {
+  const {
+    addItem,
+    decrementItem,
+    getQuantity,
+    totalCount,
+    grandTotal,
+    openDrawer,
+  } = useCart();
+
   const [categories, setCategories] = useState<Categorie[]>([]);
   const [plats, setPlats] = useState<Plat[]>([]);
   const [loading, setLoading] = useState(true);
@@ -172,7 +198,9 @@ export function MenuPage() {
       return;
     }
     if (min < 0 || max < 0 || min > max) {
-      setError('Le prix minimum doit être positif et inférieur ou égal au prix maximum.');
+      setError(
+        'Le prix minimum doit être positif et inférieur ou égal au prix maximum.'
+      );
       return;
     }
     setSelectedFilterCatId('');
@@ -421,31 +449,66 @@ export function MenuPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Menu & Catégories"
-        subtitle="Gérez les catégories, les plats du catalogue et leur disponibilité en temps réel."
-        actions={
-          <>
+    <div className="space-y-7 pb-12">
+      {/* Restaurant Hero Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-stone-900 text-white shadow-lg">
+        <img
+          src={FOOD_IMAGE_URLS.fallback}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover opacity-30"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-stone-950/90 via-stone-900/75 to-[#EA580C]/45"
+        />
+        <div className="relative z-10 flex flex-col gap-6 px-6 py-9 sm:px-9 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-500/20 px-3.5 py-1 text-xs font-semibold tracking-wide text-orange-200 backdrop-blur-xs">
+              La Carte du Chef · Fait Maison
+            </span>
+            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+              🍴 Bienvenue chez Well Fed — Saveurs Authentiques &amp; Cuisine
+              Fraîche
+            </h1>
+            <p className="text-sm leading-relaxed text-stone-200/90 sm:text-base">
+              Découvrez nos recettes préparées à la minute avec des produits de
+              saison, à savourer sur place, à emporter ou livrées chaudes chez
+              vous.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
+                ⏱️ Préparation rapide
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
+                🛵 Livraison disponible
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
+                📍 Tables en salle &amp; terrasse
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={openCreateCatModal}
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface)] px-3.5 py-2 text-sm font-medium text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-surface-muted)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-all hover:bg-white/20"
             >
-              <Tag className="h-4 w-4 text-[var(--wf-accent)]" aria-hidden="true" />
+              <Tag className="h-4 w-4 text-orange-300" aria-hidden="true" />
               Nouvelle catégorie
             </button>
             <button
               type="button"
               onClick={openCreatePlatModal}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--wf-accent)] px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[var(--wf-accent-hover)]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--wf-accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-[var(--wf-accent-hover)]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Nouveau plat
             </button>
-          </>
-        }
-      />
+          </div>
+        </div>
+      </section>
 
       <AlertBanner
         variant="error"
@@ -461,18 +524,19 @@ export function MenuPage() {
       {/* Categories Section */}
       <section
         aria-labelledby="categories-heading"
-        className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-2xs"
+        className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <h2
               id="categories-heading"
-              className="text-base font-semibold text-[var(--wf-ink)]"
+              className="font-display text-lg font-bold text-[var(--wf-ink)]"
             >
-              Catégories du menu ({categories.length})
+              Nos Catégories ({categories.length})
             </h2>
             <p className="text-xs text-[var(--wf-ink-muted)]">
-              La suppression d&apos;une catégorie supprime ses plats en cascade (CascadeType.ALL).
+              Cliquez sur une catégorie pour filtrer la carte ou gérez vos
+              sections.
             </p>
           </div>
         </div>
@@ -483,39 +547,56 @@ export function MenuPage() {
           </p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((cat) => (
-              <div
-                key={cat.id}
-                className="flex flex-col justify-between rounded-lg border border-[var(--wf-border)] bg-[var(--wf-bg)] p-3.5"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-[var(--wf-ink)]">
-                    {cat.nom}
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-xs text-[var(--wf-ink-muted)]">
-                    {cat.description || 'Aucune description'}
-                  </p>
-                </div>
-                <div className="mt-3 flex items-center justify-end gap-1.5">
+            {categories.map((cat) => {
+              const isSelected =
+                activeFilter.mode === 'categorie' &&
+                activeFilter.categorieId === cat.id;
+              return (
+                <div
+                  key={cat.id}
+                  className={`flex flex-col justify-between rounded-2xl border p-4 transition-all hover:shadow-sm ${
+                    isSelected
+                      ? 'border-[var(--wf-accent)] bg-[var(--wf-accent-soft)]/70'
+                      : 'border-[var(--wf-border)] bg-[var(--wf-bg)]/70 hover:border-orange-200'
+                  }`}
+                >
                   <button
                     type="button"
-                    onClick={() => openEditCatModal(cat)}
-                    aria-label={`Modifier catégorie ${cat.nom}`}
-                    className="rounded-md p-1.5 text-[var(--wf-ink-muted)] transition-colors hover:bg-[var(--wf-surface)] hover:text-[var(--wf-ink)]"
+                    onClick={() =>
+                      handleFilterCategoryChange(
+                        isSelected ? '' : String(cat.id)
+                      )
+                    }
+                    className="min-w-0 text-left"
                   >
-                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    <p className="truncate font-display text-base font-bold text-[var(--wf-ink)]">
+                      {cat.nom}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-xs text-[var(--wf-ink-muted)]">
+                      {cat.description || 'Aucune description'}
+                    </p>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setCatToDelete(cat)}
-                    aria-label={`Supprimer catégorie ${cat.nom}`}
-                    className="rounded-md p-1.5 text-[var(--wf-ink-muted)] transition-colors hover:bg-red-50 hover:text-[var(--wf-danger)]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  <div className="mt-3 flex items-center justify-end gap-1.5 border-t border-[var(--wf-border)]/70 pt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditCatModal(cat)}
+                      aria-label={`Modifier catégorie ${cat.nom}`}
+                      className="rounded-lg p-1.5 text-[var(--wf-ink-muted)] transition-colors hover:bg-[var(--wf-surface)] hover:text-[var(--wf-ink)]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCatToDelete(cat)}
+                      aria-label={`Supprimer catégorie ${cat.nom}`}
+                      className="rounded-lg p-1.5 text-[var(--wf-ink-muted)] transition-colors hover:bg-rose-50 hover:text-[#E11D48]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
@@ -523,7 +604,7 @@ export function MenuPage() {
       {/* Filters Toolbar */}
       <section
         aria-label="Filtres des plats"
-        className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-4 shadow-2xs"
+        className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-4 shadow-sm"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
@@ -531,9 +612,9 @@ export function MenuPage() {
               type="button"
               onClick={handleFilterAll}
               aria-pressed={activeFilter.mode === 'all'}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
                 activeFilter.mode === 'all'
-                  ? 'bg-[var(--wf-accent)] text-white'
+                  ? 'bg-[var(--wf-accent)] text-white shadow-xs'
                   : 'border border-[var(--wf-border)] bg-[var(--wf-bg)] text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]'
               }`}
             >
@@ -543,9 +624,9 @@ export function MenuPage() {
               type="button"
               onClick={handleFilterDisponibles}
               aria-pressed={activeFilter.mode === 'disponible'}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+              className={`rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
                 activeFilter.mode === 'disponible'
-                  ? 'bg-[var(--wf-accent)] text-white'
+                  ? 'bg-[#16A34A] text-white shadow-xs'
                   : 'border border-[var(--wf-border)] bg-[var(--wf-bg)] text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]'
               }`}
             >
@@ -555,7 +636,7 @@ export function MenuPage() {
             <div className="flex items-center gap-2">
               <label
                 htmlFor="filter-categorie"
-                className="text-xs font-medium text-[var(--wf-ink-muted)]"
+                className="text-xs font-semibold text-[var(--wf-ink-muted)]"
               >
                 Catégorie
               </label>
@@ -564,7 +645,7 @@ export function MenuPage() {
                 aria-label="Filtrer par catégorie"
                 value={selectedFilterCatId}
                 onChange={(e) => handleFilterCategoryChange(e.target.value)}
-                className="rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+                className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
               >
                 <option value="">Toutes les catégories</option>
                 {categories.map((cat) => (
@@ -584,7 +665,7 @@ export function MenuPage() {
             <div>
               <label
                 htmlFor="filter-min-prix"
-                className="block text-xs font-medium text-[var(--wf-ink-muted)]"
+                className="block text-xs font-semibold text-[var(--wf-ink-muted)]"
               >
                 Prix min (DT)
               </label>
@@ -596,13 +677,13 @@ export function MenuPage() {
                 value={minPrix}
                 onChange={(e) => setMinPrix(e.target.value)}
                 placeholder="0.000"
-                className="mt-1 w-24 rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface)] px-2.5 py-1.5 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+                className="mt-1 w-24 rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] px-2.5 py-1.5 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
               />
             </div>
             <div>
               <label
                 htmlFor="filter-max-prix"
-                className="block text-xs font-medium text-[var(--wf-ink-muted)]"
+                className="block text-xs font-semibold text-[var(--wf-ink-muted)]"
               >
                 Prix max (DT)
               </label>
@@ -614,12 +695,12 @@ export function MenuPage() {
                 value={maxPrix}
                 onChange={(e) => setMaxPrix(e.target.value)}
                 placeholder="50.000"
-                className="mt-1 w-24 rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface)] px-2.5 py-1.5 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+                className="mt-1 w-24 rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] px-2.5 py-1.5 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface-muted)] px-3 py-2 text-sm font-medium text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-accent-soft)]"
+              className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface-muted)] px-3.5 py-2 text-sm font-semibold text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-accent-soft)]"
             >
               Filtrer par prix
             </button>
@@ -628,7 +709,7 @@ export function MenuPage() {
                 type="button"
                 onClick={() => void handleResetFilters()}
                 aria-label="Réinitialiser les filtres"
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm text-[var(--wf-ink-muted)] hover:bg-[var(--wf-surface-muted)] hover:text-[var(--wf-ink)]"
+                className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-sm font-medium text-[var(--wf-ink-muted)] hover:bg-[var(--wf-surface-muted)] hover:text-[var(--wf-ink)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Réinitialiser
@@ -638,18 +719,20 @@ export function MenuPage() {
         </div>
       </section>
 
-      {/* Dishes Section */}
+      {/* Dishes Grid */}
       <section aria-labelledby="plats-heading">
-        <h2
-          id="plats-heading"
-          className="mb-3 text-base font-semibold text-[var(--wf-ink)]"
-        >
-          Catalogue des plats ({plats.length})
-        </h2>
+        <div className="mb-4 flex items-center justify-between">
+          <h2
+            id="plats-heading"
+            className="font-display text-xl font-bold text-[var(--wf-ink)]"
+          >
+            La Carte ({plats.length} plat{plats.length > 1 ? 's' : ''})
+          </h2>
+        </div>
 
         {loading ? (
-          <div className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-8 text-center text-sm text-[var(--wf-ink-muted)]">
-            Chargement du menu...
+          <div className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-10 text-center text-sm text-[var(--wf-ink-muted)] shadow-sm">
+            Préparation de la carte...
           </div>
         ) : plats.length === 0 ? (
           <EmptyState
@@ -672,90 +755,225 @@ export function MenuPage() {
             }
           />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {plats.map((plat) => (
-              <article
-                key={plat.id}
-                className="flex flex-col justify-between rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-2xs"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-base font-semibold text-[var(--wf-ink)]">
-                        {plat.nom}
-                      </h3>
-                      <span className="mt-1 inline-flex items-center rounded-md bg-[var(--wf-surface-muted)] px-2 py-0.5 text-xs font-medium text-[var(--wf-ink-muted)]">
-                        {plat.categorie ? plat.categorie.nom : 'Sans catégorie'}
-                      </span>
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {plats.map((plat) => {
+              const imageUrl = getFoodImageUrl(plat);
+              const culinaryTags = getCulinaryTags(plat);
+              const inCartQty = getQuantity(plat.id);
+
+              return (
+                <article
+                  key={plat.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] shadow-sm transition-all duration-300 hover:shadow-md"
+                >
+                  {/* Food Photo Header */}
+                  <div className="relative h-48 w-full overflow-hidden bg-stone-200">
+                    <img
+                      src={imageUrl}
+                      alt={plat.nom}
+                      loading="lazy"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (target.src !== FOOD_IMAGE_URLS.fallback) {
+                          target.src = FOOD_IMAGE_URLS.fallback;
+                        }
+                      }}
+                      className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                        plat.disponible ? '' : 'grayscale opacity-75'
+                      }`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-stone-950/60 to-transparent"
+                    />
+
+                    {/* Top-left Category Pill */}
+                    <span className="absolute top-3 left-3 inline-flex items-center rounded-full bg-stone-950/75 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+                      {plat.categorie ? plat.categorie.nom : 'Sans catégorie'}
+                    </span>
+
+                    {/* Top-right Availability Badge */}
+                    <div className="absolute top-3 right-3">
+                      <StatusBadge
+                        status={plat.disponible}
+                        className="shadow-xs backdrop-blur-xs"
+                      />
                     </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-base font-bold text-[var(--wf-accent-hover)]">
-                        {formatCurrency(plat.prix)}
+
+                    {/* Bottom-left Culinary Tags */}
+                    {culinaryTags.length > 0 && (
+                      <div className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+                        {culinaryTags.map((tag) => (
+                          <span
+                            key={tag.label}
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-xs ${
+                              tag.variant === 'spicy'
+                                ? 'bg-[#E11D48] text-white'
+                                : tag.variant === 'veggie'
+                                  ? 'bg-[#16A34A] text-white'
+                                  : 'bg-amber-500 text-stone-950'
+                            }`}
+                          >
+                            {tag.variant === 'spicy' && (
+                              <Flame className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {tag.variant === 'veggie' && (
+                              <Leaf className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {tag.variant === 'chef' && (
+                              <Sparkles className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {tag.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Card Body */}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-display text-lg font-bold leading-snug text-[var(--wf-ink)]">
+                          {plat.nom}
+                        </h3>
+                        <p className="shrink-0 rounded-xl bg-[var(--wf-accent-soft)] px-2.5 py-1 text-base font-extrabold tabular-nums text-[var(--wf-accent-hover)]">
+                          {formatCurrency(plat.prix)}
+                        </p>
+                      </div>
+
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--wf-ink-muted)]">
+                        {plat.description ||
+                          'Préparé avec soin par notre brigade en cuisine.'}
                       </p>
-                      <div className="mt-1">
-                        <StatusBadge status={plat.disponible} />
+                    </div>
+
+                    {/* Interactive Cart Action */}
+                    <div className="mt-4 flex items-center justify-between gap-3 pt-2">
+                      {inCartQty > 0 ? (
+                        <div className="flex w-full items-center justify-between rounded-xl border border-[var(--wf-accent)]/30 bg-[var(--wf-accent-soft)] px-2 py-1.5">
+                          <button
+                            type="button"
+                            onClick={() => decrementItem(plat.id)}
+                            aria-label={`Retirer un ${plat.nom} du panier`}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[var(--wf-ink)] shadow-2xs transition-colors hover:bg-orange-100"
+                          >
+                            <Minus className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                          <span className="text-sm font-extrabold text-[var(--wf-accent-hover)]">
+                            {inCartQty} dans le panier
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => addItem(plat)}
+                            aria-label={`Ajouter un ${plat.nom} supplémentaire`}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--wf-accent)] text-white shadow-2xs transition-colors hover:bg-[var(--wf-accent-hover)]"
+                          >
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!plat.disponible}
+                          onClick={() => addItem(plat)}
+                          aria-label={`Ajouter ${plat.nom} au panier`}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--wf-accent)] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[var(--wf-accent-hover)] hover:shadow-sm disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          {plat.disponible ? 'Ajouter' : 'Indisponible'}
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Management Controls Footer */}
+                    <div className="mt-4 space-y-3 border-t border-[var(--wf-border)]/80 pt-3.5">
+                      <div>
+                        <label
+                          htmlFor={`plat-cat-${plat.id}`}
+                          className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--wf-ink-muted)]"
+                        >
+                          Catégorie du plat
+                        </label>
+                        <select
+                          id={`plat-cat-${plat.id}`}
+                          aria-label={`Catégorie pour ${plat.nom}`}
+                          disabled={assigningPlatId === plat.id}
+                          value={plat.categorie ? String(plat.categorie.id) : ''}
+                          onChange={(e) =>
+                            void handleInlineCategoryChange(
+                              plat,
+                              e.target.value
+                            )
+                          }
+                          className="mt-1 w-full rounded-xl border border-[var(--wf-border)] bg-[var(--wf-bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none disabled:opacity-60"
+                        >
+                          <option value="">Sans catégorie</option>
+                          {categories.map((cat) => (
+                            <option key={cat.id} value={String(cat.id)}>
+                              {cat.nom}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEditPlatModal(plat)}
+                          aria-label={`Modifier ${plat.nom}`}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-surface-muted)]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          Modifier
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPlatToDelete(plat)}
+                          aria-label={`Supprimer ${plat.nom}`}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Supprimer
+                        </button>
                       </div>
                     </div>
                   </div>
-
-                  <p className="mt-3 text-sm text-[var(--wf-ink-muted)]">
-                    {plat.description || 'Aucune description.'}
-                  </p>
-                </div>
-
-                <div className="mt-4 space-y-3 border-t border-[var(--wf-border)] pt-3">
-                  <div>
-                    <label
-                      htmlFor={`plat-cat-${plat.id}`}
-                      className="block text-xs font-medium text-[var(--wf-ink-muted)]"
-                    >
-                      Affectation catégorie (Pattern 2 / 5)
-                    </label>
-                    <select
-                      id={`plat-cat-${plat.id}`}
-                      aria-label={`Catégorie pour ${plat.nom}`}
-                      disabled={assigningPlatId === plat.id}
-                      value={plat.categorie ? String(plat.categorie.id) : ''}
-                      onChange={(e) =>
-                        void handleInlineCategoryChange(plat, e.target.value)
-                      }
-                      className="mt-1 w-full rounded-lg border border-[var(--wf-border)] bg-[var(--wf-bg)] px-2.5 py-1.5 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none disabled:opacity-60"
-                    >
-                      <option value="">Sans catégorie</option>
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={String(cat.id)}>
-                          {cat.nom}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openEditPlatModal(plat)}
-                      aria-label={`Modifier ${plat.nom}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface)] px-3 py-1.5 text-xs font-medium text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-surface-muted)]"
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      Modifier
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPlatToDelete(plat)}
-                      aria-label={`Supprimer ${plat.nom}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Supprimer
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
+
+      {/* Floating Cart Summary Bar */}
+      {totalCount > 0 && (
+        <div className="fixed right-4 bottom-5 left-4 z-20 mx-auto max-w-md sm:left-auto">
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="flex w-full items-center justify-between gap-4 rounded-2xl bg-stone-900 px-5 py-3.5 text-white shadow-xl ring-1 ring-white/10 transition-all hover:bg-stone-800"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--wf-accent)] text-sm font-extrabold text-white">
+                {totalCount}
+              </span>
+              <div className="text-left">
+                <p className="text-sm font-bold leading-tight">
+                  Voir mon addition
+                </p>
+                <p className="text-xs text-stone-300">
+                  Finaliser votre commande
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 font-mono text-sm font-extrabold text-orange-300">
+              <span>{formatCurrency(grandTotal)}</span>
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            </div>
+          </button>
+        </div>
+      )}
 
       {/* Category Create / Edit Modal */}
       <Modal
@@ -763,11 +981,15 @@ export function MenuPage() {
         title={editingCat ? 'Modifier la catégorie' : 'Nouvelle catégorie'}
         onClose={() => setCatModalOpen(false)}
       >
-        <form noValidate onSubmit={(e) => void handleSaveCategory(e)} className="space-y-4">
+        <form
+          noValidate
+          onSubmit={(e) => void handleSaveCategory(e)}
+          className="space-y-4"
+        >
           <div>
             <label
               htmlFor="cat-nom"
-              className="block text-sm font-medium text-[var(--wf-ink)]"
+              className="block text-sm font-semibold text-[var(--wf-ink)]"
             >
               Nom *
             </label>
@@ -779,13 +1001,13 @@ export function MenuPage() {
               value={catNom}
               onChange={(e) => setCatNom(e.target.value)}
               placeholder="Ex. Entrées"
-              className="mt-1 w-full rounded-lg border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
             />
           </div>
           <div>
             <label
               htmlFor="cat-description"
-              className="block text-sm font-medium text-[var(--wf-ink)]"
+              className="block text-sm font-semibold text-[var(--wf-ink)]"
             >
               Description
             </label>
@@ -796,21 +1018,21 @@ export function MenuPage() {
               value={catDesc}
               onChange={(e) => setCatDesc(e.target.value)}
               placeholder="Description optionnelle (max 255 caractères)"
-              className="mt-1 w-full rounded-lg border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setCatModalOpen(false)}
-              className="rounded-lg border border-[var(--wf-border)] px-4 py-2 text-sm font-medium text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]"
+              className="rounded-xl border border-[var(--wf-border)] px-4 py-2 text-sm font-semibold text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={catSaving}
-              className="rounded-lg bg-[var(--wf-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--wf-accent-hover)] disabled:opacity-60"
+              className="rounded-xl bg-[var(--wf-accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--wf-accent-hover)] disabled:opacity-60"
             >
               {catSaving ? 'Enregistrement...' : 'Enregistrer'}
             </button>
@@ -824,11 +1046,15 @@ export function MenuPage() {
         title={editingPlat ? `Modifier « ${editingPlat.nom} »` : 'Nouveau plat'}
         onClose={() => setPlatModalOpen(false)}
       >
-        <form noValidate onSubmit={(e) => void handleSavePlat(e)} className="space-y-4">
+        <form
+          noValidate
+          onSubmit={(e) => void handleSavePlat(e)}
+          className="space-y-4"
+        >
           <div>
             <label
               htmlFor="plat-nom"
-              className="block text-sm font-medium text-[var(--wf-ink)]"
+              className="block text-sm font-semibold text-[var(--wf-ink)]"
             >
               Nom du plat *
             </label>
@@ -840,13 +1066,13 @@ export function MenuPage() {
               value={platNom}
               onChange={(e) => setPlatNom(e.target.value)}
               placeholder="Ex. Magret de canard"
-              className="mt-1 w-full rounded-lg border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
             />
           </div>
           <div>
             <label
               htmlFor="plat-description"
-              className="block text-sm font-medium text-[var(--wf-ink)]"
+              className="block text-sm font-semibold text-[var(--wf-ink)]"
             >
               Description
             </label>
@@ -856,14 +1082,14 @@ export function MenuPage() {
               maxLength={255}
               value={platDesc}
               onChange={(e) => setPlatDesc(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label
                 htmlFor="plat-prix"
-                className="block text-sm font-medium text-[var(--wf-ink)]"
+                className="block text-sm font-semibold text-[var(--wf-ink)]"
               >
                 Prix (DT) *
               </label>
@@ -875,13 +1101,13 @@ export function MenuPage() {
                 min="0.001"
                 value={platPrix}
                 onChange={(e) => setPlatPrix(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-[var(--wf-border)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
               />
             </div>
             <div>
               <label
                 htmlFor="plat-categorie-select"
-                className="block text-sm font-medium text-[var(--wf-ink)]"
+                className="block text-sm font-semibold text-[var(--wf-ink)]"
               >
                 Catégorie
               </label>
@@ -889,7 +1115,7 @@ export function MenuPage() {
                 id="plat-categorie-select"
                 value={platCategorieId}
                 onChange={(e) => setPlatCategorieId(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] px-3 py-2 text-sm text-[var(--wf-ink)] focus:border-[var(--wf-accent)] focus:outline-none"
               >
                 <option value="">Sans catégorie</option>
                 {categories.map((cat) => (
@@ -901,7 +1127,7 @@ export function MenuPage() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-[var(--wf-ink)]">
+          <label className="flex items-center gap-2 text-sm font-medium text-[var(--wf-ink)]">
             <input
               type="checkbox"
               checked={platDisponible}
@@ -915,14 +1141,14 @@ export function MenuPage() {
             <button
               type="button"
               onClick={() => setPlatModalOpen(false)}
-              className="rounded-lg border border-[var(--wf-border)] px-4 py-2 text-sm font-medium text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]"
+              className="rounded-xl border border-[var(--wf-border)] px-4 py-2 text-sm font-semibold text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={platSaving}
-              className="rounded-lg bg-[var(--wf-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--wf-accent-hover)] disabled:opacity-60"
+              className="rounded-xl bg-[var(--wf-accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--wf-accent-hover)] disabled:opacity-60"
             >
               {platSaving ? 'Enregistrement...' : 'Enregistrer'}
             </button>

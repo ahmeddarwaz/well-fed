@@ -48,18 +48,18 @@ export function Modal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/50 p-4 backdrop-blur-[2px]"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`w-full ${maxWidth} overflow-hidden rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] shadow-xl`}
+        className={`w-full ${maxWidth} overflow-hidden rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] shadow-2xl`}
       >
-        <div className="flex items-center justify-between border-b border-[var(--wf-border)] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--wf-border)] bg-[var(--wf-bg)]/60 px-6 py-4">
           <h2
             id={titleId}
-            className="text-lg font-semibold text-[var(--wf-ink)]"
+            className="font-display text-lg font-bold text-[var(--wf-ink)]"
           >
             {title}
           </h2>
@@ -67,12 +67,12 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre"
-            className="rounded-lg p-1.5 text-[var(--wf-ink-muted)] transition-colors hover:bg-[var(--wf-surface-muted)] hover:text-[var(--wf-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--wf-accent)]"
+            className="rounded-xl p-1.5 text-[var(--wf-ink-muted)] transition-colors hover:bg-[var(--wf-surface-muted)] hover:text-[var(--wf-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--wf-accent)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <div className="px-6 py-4">{children}</div>
+        <div className="max-h-[80vh] overflow-y-auto px-6 py-5">{children}</div>
       </div>
     </div>
   );

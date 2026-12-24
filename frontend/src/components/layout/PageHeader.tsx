@@ -8,9 +8,9 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-[var(--wf-border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 border-b border-[var(--wf-border)] pb-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--wf-ink)]">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--wf-ink)] sm:text-3xl">
           {title}
         </h1>
         {subtitle && (
@@ -18,7 +18,7 @@ export function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
         )}
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           {actions}
         </div>
       )}

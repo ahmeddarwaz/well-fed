@@ -20,72 +20,86 @@ export type StatusBadgeKey =
 export interface StatusBadgeStyle {
   label: string;
   className: string;
+  dotColor?: string;
 }
 
 export const STATUS_BADGE_MAP: Record<StatusBadgeKey, StatusBadgeStyle> = {
   EN_ATTENTE: {
     label: 'En attente',
-    className: 'border-amber-200 bg-amber-100 text-amber-800',
+    className: 'border-amber-200/80 bg-amber-50 text-amber-800',
+    dotColor: 'bg-amber-500',
   },
   EN_PREPARATION: {
     label: 'En préparation',
-    className: 'border-blue-200 bg-blue-100 text-blue-800',
+    className: 'border-orange-200/80 bg-orange-50 text-orange-800',
+    dotColor: 'bg-[#EA580C]',
   },
   PRETE: {
     label: 'Prête',
-    className: 'border-indigo-200 bg-indigo-100 text-indigo-800',
+    className: 'border-teal-200/80 bg-teal-50 text-teal-800',
+    dotColor: 'bg-teal-500',
   },
   CONFIRMEE: {
     label: 'Confirmée',
-    className: 'border-emerald-200 bg-emerald-100 text-emerald-800',
+    className: 'border-[#16A34A]/25 bg-green-50 text-[#15803D]',
+    dotColor: 'bg-[#16A34A]',
   },
   EN_COURS: {
     label: 'En cours',
-    className: 'border-sky-200 bg-sky-100 text-sky-800',
+    className: 'border-orange-200/80 bg-orange-50 text-[#C2410C]',
+    dotColor: 'bg-[#EA580C]',
   },
   LIVREE: {
     label: 'Livrée',
-    className: 'border-emerald-200 bg-emerald-100 text-emerald-800',
+    className: 'border-[#16A34A]/25 bg-green-50 text-[#15803D]',
+    dotColor: 'bg-[#16A34A]',
   },
   ANNULEE: {
     label: 'Annulée',
-    className: 'border-red-200 bg-red-100 text-red-800',
+    className: 'border-rose-200/80 bg-rose-50 text-rose-800',
+    dotColor: 'bg-[#E11D48]',
   },
   SUR_PLACE: {
     label: 'Sur place',
-    className: 'border-stone-200 bg-stone-100 text-stone-800',
+    className: 'border-stone-200/90 bg-stone-100 text-stone-800',
   },
   A_EMPORTER: {
     label: 'À emporter',
-    className: 'border-orange-200 bg-orange-100 text-orange-800',
+    className: 'border-orange-200/80 bg-orange-50 text-orange-800',
   },
   LIVRAISON: {
     label: 'Livraison',
-    className: 'border-purple-200 bg-purple-100 text-purple-800',
+    className: 'border-rose-200/80 bg-rose-50 text-rose-800',
   },
   DISPONIBLE: {
     label: 'Disponible',
-    className: 'border-emerald-200 bg-emerald-100 text-emerald-800',
+    className: 'border-[#16A34A]/30 bg-[#DCFCE7] text-[#15803D]',
+    dotColor: 'bg-[#16A34A]',
   },
   INDISPONIBLE: {
     label: 'Indisponible',
-    className: 'border-stone-200 bg-stone-100 text-stone-700',
+    className: 'border-stone-200 bg-stone-100 text-stone-600',
+    dotColor: 'bg-stone-400',
   },
   STOCK_OK: {
     label: 'Stock normal',
-    className: 'border-emerald-200 bg-emerald-100 text-emerald-800',
+    className: 'border-[#16A34A]/30 bg-[#DCFCE7] text-[#15803D]',
+    dotColor: 'bg-[#16A34A]',
   },
   STOCK_BAS: {
     label: 'Stock bas',
-    className: 'border-red-200 bg-red-100 text-red-800',
+    className: 'border-rose-200 bg-rose-50 text-[#BE123C]',
+    dotColor: 'bg-[#E11D48]',
   },
   true: {
     label: 'Disponible',
-    className: 'border-emerald-200 bg-emerald-100 text-emerald-800',
+    className: 'border-[#16A34A]/30 bg-[#DCFCE7] text-[#15803D]',
+    dotColor: 'bg-[#16A34A]',
   },
   false: {
     label: 'Indisponible',
-    className: 'border-stone-200 bg-stone-100 text-stone-700',
+    className: 'border-stone-200 bg-stone-100 text-stone-600',
+    dotColor: 'bg-stone-400',
   },
 };
 
@@ -101,7 +115,9 @@ export interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {
-  const key = (typeof status === 'boolean' ? String(status) : status) as StatusBadgeKey;
+  const key = (
+    typeof status === 'boolean' ? String(status) : status
+  ) as StatusBadgeKey;
   const entry: StatusBadgeStyle = STATUS_BADGE_MAP[key] ?? {
     ...FALLBACK_BADGE_STYLE,
     label: String(status),
@@ -109,10 +125,16 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${entry.className}${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${entry.className}${
         className ? ` ${className}` : ''
       }`}
     >
+      {entry.dotColor && (
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${entry.dotColor}`}
+          aria-hidden="true"
+        />
+      )}
       {label ?? entry.label}
     </span>
   );

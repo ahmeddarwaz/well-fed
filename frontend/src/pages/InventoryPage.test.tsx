@@ -107,7 +107,7 @@ describe('InventoryPage (FE-INV-01)', () => {
     const basilicRow = basilicCell.closest('tr');
 
     expect(farineRow).toHaveAttribute('data-low-stock', 'false');
-    expect(within(farineRow!).getByText('Stock normal')).toBeInTheDocument();
+    expect(within(farineRow!).getByText('En stock')).toBeInTheDocument();
 
     // Inclusive <= check: equal threshold (5 <= 5) and below threshold (2 <= 6)
     expect(mozzaRow).toHaveAttribute('data-low-stock', 'true');

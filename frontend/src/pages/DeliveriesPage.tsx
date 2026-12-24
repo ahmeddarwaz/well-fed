@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Edit3,
   MapPin,
+  Phone,
   Play,
   Plus,
   RotateCcw,
@@ -60,6 +61,17 @@ function formatDateTime(iso: string): string {
     return '—';
   }
   return iso.replace('T', ' ').slice(0, 16);
+}
+
+function getCourierInitials(nom: string): string {
+  const parts = nom.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return 'WF';
+  }
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 export function DeliveriesPage() {
@@ -509,29 +521,51 @@ export function DeliveriesPage() {
                 onAction={openCreateCourierModal}
               />
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {livreurs.map((courier) => (
                   <article
                     key={courier.id}
-                    className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-4 shadow-2xs"
+                    className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-4 shadow-sm transition-all hover:shadow-md"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-semibold text-[var(--wf-ink)]">
-                          {courier.nom}
-                        </h3>
-                        <p className="mt-0.5 text-xs text-[var(--wf-ink-muted)]">
-                          {courier.telephone || 'Sans téléphone'}
-                        </p>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        {/* Courier Avatar with live status ring */}
+                        <div className="relative shrink-0">
+                          <div
+                            className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#EA580C] to-[#E11D48] text-sm font-extrabold text-white shadow-xs ring-2 ring-offset-2 ${
+                              courier.disponible
+                                ? 'ring-[#16A34A]'
+                                : 'ring-stone-300 opacity-80'
+                            }`}
+                          >
+                            {getCourierInitials(courier.nom)}
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-stone-900 text-orange-300 shadow-xs"
+                          >
+                            <Bike className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <h3 className="font-display text-base font-bold text-[var(--wf-ink)]">
+                            {courier.nom}
+                          </h3>
+                          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-[var(--wf-ink-muted)]">
+                            <Phone className="h-3 w-3 text-[var(--wf-accent)]" aria-hidden="true" />
+                            {courier.telephone || 'Sans téléphone'}
+                          </p>
+                        </div>
                       </div>
                       <StatusBadge status={courier.disponible} />
                     </div>
-                    <div className="mt-3 flex items-center justify-end gap-2 border-t border-[var(--wf-border)] pt-3">
+                    <div className="mt-4 flex items-center justify-end gap-2 border-t border-[var(--wf-border)] pt-3">
                       <button
                         type="button"
                         onClick={() => openEditCourierModal(courier)}
                         aria-label={`Modifier livreur ${courier.nom}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--wf-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--wf-border)] px-3 py-1.5 text-xs font-semibold text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-surface-muted)]"
                       >
                         <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                         Modifier
@@ -540,7 +574,7 @@ export function DeliveriesPage() {
                         type="button"
                         onClick={() => setDeletingCourier(courier)}
                         aria-label={`Supprimer livreur ${courier.nom}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Supprimer
@@ -654,25 +688,38 @@ export function DeliveriesPage() {
                   return (
                     <article
                       key={delivery.id}
-                      className="rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-4 shadow-2xs"
+                      className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm transition-all hover:shadow-md"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-semibold text-[var(--wf-ink)]">
-                              Livraison #{delivery.id}
-                            </h3>
-                            <StatusBadge status={delivery.statut} />
+                        <div className="flex items-start gap-3">
+                          <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--wf-accent-soft)] text-[var(--wf-accent)]">
+                            <MapPin className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-display text-base font-bold text-[var(--wf-ink)]">
+                                Livraison #{delivery.id}
+                              </h3>
+                              <StatusBadge status={delivery.statut} />
+                            </div>
+                            <p className="text-sm font-semibold text-[var(--wf-ink)]">
+                              {delivery.adresse}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--wf-ink-muted)]">
+                              <span>
+                                Créée le {formatDateTime(delivery.dateCreation)} ·{' '}
+                                {delivery.livreur
+                                  ? `Livreur : ${delivery.livreur.nom}`
+                                  : 'Aucun livreur assigné'}
+                              </span>
+                              {delivery.livreur && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-stone-900 px-2 py-0.5 text-[11px] font-semibold text-orange-300">
+                                  <Bike className="h-3 w-3" aria-hidden="true" />
+                                  {getCourierInitials(delivery.livreur.nom)}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-sm font-medium text-[var(--wf-ink)]">
-                            {delivery.adresse}
-                          </p>
-                          <p className="text-xs text-[var(--wf-ink-muted)]">
-                            Créée le {formatDateTime(delivery.dateCreation)} ·{' '}
-                            {delivery.livreur
-                              ? `Livreur : ${delivery.livreur.nom}`
-                              : 'Aucun livreur assigné'}
-                          </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">

@@ -39,12 +39,12 @@ describe('App navigation shell (FE-NAV-01)', () => {
     render(<App />);
 
     const expectedLinks: Array<{ label: string; href: string }> = [
-      { label: 'Tableau de bord', href: '/' },
-      { label: 'Menu & Catégories', href: '/menu' },
+      { label: 'La Carte', href: '/menu' },
       { label: 'Commandes', href: '/orders' },
-      { label: 'Tables & Réservations', href: '/tables' },
+      { label: 'Les Tables', href: '/tables' },
       { label: 'Livraisons', href: '/deliveries' },
-      { label: 'Inventaire', href: '/inventory' },
+      { label: 'Stock', href: '/inventory' },
+      { label: 'Tableau de bord', href: '/' },
     ];
 
     for (const { label, href } of expectedLinks) {
@@ -62,12 +62,12 @@ describe('App navigation shell (FE-NAV-01)', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const routes: Array<{ label: string; path: string; heading: string }> = [
-      { label: 'Menu & Catégories', path: '/menu', heading: 'Menu & Catégories' },
+    const routes: Array<{ label: string; path: string; heading: RegExp | string }> = [
+      { label: 'La Carte', path: '/menu', heading: /Bienvenue chez Well Fed/i },
       { label: 'Commandes', path: '/orders', heading: 'Commandes' },
-      { label: 'Tables & Réservations', path: '/tables', heading: 'Tables & Réservations' },
+      { label: 'Les Tables', path: '/tables', heading: 'Tables & Réservations' },
       { label: 'Livraisons', path: '/deliveries', heading: 'Livraisons' },
-      { label: 'Inventaire', path: '/inventory', heading: 'Inventaire' },
+      { label: 'Stock', path: '/inventory', heading: 'Inventaire' },
       { label: 'Tableau de bord', path: '/', heading: 'Tableau de bord' },
     ];
 

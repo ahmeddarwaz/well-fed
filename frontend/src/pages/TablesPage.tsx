@@ -3,9 +3,12 @@ import type { FormEvent } from 'react';
 import {
   Armchair,
   CalendarClock,
+  Crown,
   Edit3,
+  MapPin,
   Plus,
   RotateCcw,
+  Sun,
   Trash2,
   Unlink,
   Users,
@@ -67,6 +70,34 @@ function formatDateTime(iso: string): string {
     return '—';
   }
   return iso.replace('T', ' ').slice(0, 16);
+}
+
+function getLocationBadgeMeta(emplacement: string | null): {
+  label: string;
+  className: string;
+  kind: 'terrasse' | 'vip' | 'salle';
+} {
+  const raw = (emplacement ?? '').trim();
+  const norm = raw.toLowerCase();
+  if (norm.includes('terrasse') || norm.includes('jardin') || norm.includes('patio')) {
+    return {
+      label: raw || 'Terrasse',
+      className: 'border-amber-200 bg-amber-50 text-amber-800',
+      kind: 'terrasse',
+    };
+  }
+  if (norm.includes('vip') || norm.includes('salon') || norm.includes('priv')) {
+    return {
+      label: raw || 'VIP',
+      className: 'border-stone-700 bg-stone-900 text-amber-300',
+      kind: 'vip',
+    };
+  }
+  return {
+    label: raw || 'Salle',
+    className: 'border-orange-200/80 bg-[var(--wf-accent-soft)] text-[var(--wf-accent-hover)]',
+    kind: 'salle',
+  };
 }
 
 export function TablesPage() {
@@ -676,52 +707,138 @@ export function TablesPage() {
                 onAction={openCreateTableModal}
               />
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {tables.map((table) => (
-                  <article
-                    key={table.id}
-                    className="flex flex-col justify-between rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-4 shadow-2xs"
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="text-base font-bold text-[var(--wf-ink)]">
-                            Table #{table.numero}
-                          </h3>
-                          <p className="mt-0.5 text-xs text-[var(--wf-ink-muted)]">
-                            {table.emplacement || 'Emplacement non précisé'}
-                          </p>
-                        </div>
-                        <StatusBadge status={table.disponible} />
-                      </div>
-                      <div className="mt-3 inline-flex items-center gap-1.5 rounded-md bg-[var(--wf-bg)] px-2.5 py-1 text-xs font-medium text-[var(--wf-ink)]">
-                        <Users className="h-3.5 w-3.5 text-[var(--wf-accent)]" aria-hidden="true" />
-                        {table.capacite} couvert(s)
-                      </div>
-                    </div>
+              <div className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)]/80 p-5 shadow-sm">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[var(--wf-border)] pb-3 text-xs text-[var(--wf-ink-muted)]">
+                  <span className="font-semibold uppercase tracking-wider text-[var(--wf-ink)]">
+                    Plan de salle interactif
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" />
+                      Libre
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-stone-400" />
+                      Occupée / Indisponible
+                    </span>
+                  </div>
+                </div>
 
-                    <div className="mt-4 flex items-center justify-end gap-2 border-t border-[var(--wf-border)] pt-3">
-                      <button
-                        type="button"
-                        onClick={() => openEditTableModal(table)}
-                        aria-label={`Modifier Table #${table.numero}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--wf-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]"
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {tables.map((table) => {
+                    const isRound = table.capacite <= 4;
+                    const loc = getLocationBadgeMeta(table.emplacement);
+                    const seatDots = Math.min(table.capacite, 8);
+
+                    return (
+                      <article
+                        key={table.id}
+                        className={`group flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition-all duration-200 hover:shadow-md ${
+                          table.disponible
+                            ? 'border-[var(--wf-border)] bg-[var(--wf-surface)] hover:border-orange-200'
+                            : 'border-stone-200 bg-stone-50/90'
+                        }`}
                       >
-                        <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Modifier
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeletingTable(table)}
-                        aria-label={`Supprimer Table #${table.numero}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Supprimer
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${loc.className}`}
+                            >
+                              {loc.kind === 'terrasse' && (
+                                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                              {loc.kind === 'vip' && (
+                                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                              {loc.kind === 'salle' && (
+                                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                              )}
+                              {loc.label}
+                            </span>
+                            <StatusBadge status={table.disponible} />
+                          </div>
+
+                          {/* Visual Floor Plan Table Shape */}
+                          <div className="my-5 flex flex-col items-center justify-center rounded-2xl bg-[var(--wf-bg)] px-4 py-5">
+                            <div
+                              className={`flex items-center justify-center border-2 shadow-xs transition-transform duration-200 group-hover:scale-105 ${
+                                isRound
+                                  ? 'h-20 w-20 rounded-full'
+                                  : 'h-20 w-32 rounded-2xl'
+                              } ${
+                                table.disponible
+                                  ? 'border-[#16A34A]/50 bg-white text-[var(--wf-ink)]'
+                                  : 'border-stone-300 bg-stone-200/70 text-stone-500'
+                              }`}
+                            >
+                              <div className="text-center">
+                                <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--wf-ink-muted)]">
+                                  {isRound ? 'Ronde' : 'Tablée'}
+                                </span>
+                                <h3 className="font-display text-base font-extrabold text-[var(--wf-ink)]">
+                                  Table #{table.numero}
+                                </h3>
+                              </div>
+                            </div>
+
+                            {/* Visual Seat Icons Row */}
+                            <div
+                              aria-hidden="true"
+                              className="mt-3 flex flex-wrap items-center justify-center gap-1.5"
+                            >
+                              {Array.from({ length: seatDots }).map((_, idx) => (
+                                <span
+                                  key={idx}
+                                  className={`flex h-6 w-6 items-center justify-center rounded-lg border ${
+                                    table.disponible
+                                      ? 'border-orange-200 bg-[var(--wf-accent-soft)] text-[var(--wf-accent)]'
+                                      : 'border-stone-200 bg-stone-100 text-stone-400'
+                                  }`}
+                                >
+                                  <Armchair className="h-3.5 w-3.5" />
+                                </span>
+                              ))}
+                              {table.capacite > 8 && (
+                                <span className="text-xs font-bold text-[var(--wf-ink-muted)]">
+                                  +{table.capacite - 8}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[var(--wf-ink)] shadow-2xs ring-1 ring-[var(--wf-border)]">
+                              <Users
+                                className="h-3.5 w-3.5 text-[var(--wf-accent)]"
+                                aria-hidden="true"
+                              />
+                              {table.capacite} couvert(s)
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 border-t border-[var(--wf-border)] pt-3">
+                          <button
+                            type="button"
+                            onClick={() => openEditTableModal(table)}
+                            aria-label={`Modifier Table #${table.numero}`}
+                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--wf-border)] px-3 py-1.5 text-xs font-semibold text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-surface-muted)]"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Modifier
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingTable(table)}
+                            aria-label={`Supprimer Table #${table.numero}`}
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Supprimer
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </section>

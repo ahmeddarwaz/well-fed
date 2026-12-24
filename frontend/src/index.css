@@ -1,22 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  --wf-bg: #faf7f2;
-  --wf-surface: #ffffff;
-  --wf-surface-muted: #f3ede4;
-  --wf-border: #e6dccf;
-  --wf-ink: #1f1a17;
-  --wf-ink-muted: #6b5e54;
-  --wf-accent: #b45309;
-  --wf-accent-hover: #92400e;
-  --wf-accent-soft: #fef3c7;
-  --wf-success: #15803d;
-  --wf-danger: #b91c1c;
+  --wf-bg: #FAF8F5;
+  --wf-surface: #FFFFFF;
+  --wf-surface-muted: #F5EFE6;
+  --wf-border: #E8DFD3;
+  --wf-ink: #1C1917;
+  --wf-ink-muted: #645B54;
+  --wf-accent: #EA580C;
+  --wf-accent-hover: #C2410C;
+  --wf-accent-soft: #FFF1E6;
+  --wf-crimson: #E11D48;
+  --wf-crimson-soft: #FFF1F2;
+  --wf-success: #16A34A;
+  --wf-success-soft: #DCFCE7;
+  --wf-danger: #DC2626;
+  --wf-font-display: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --wf-font-sans: "Plus Jakarta Sans", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
   background-color: var(--wf-bg);
   color: var(--wf-ink);
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--wf-font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--wf-font-display);
+}
+
+/* Subtle receipt jagged bottom edge */
+.receipt-edge {
+  background-image: radial-gradient(circle at 8px 0, transparent 6px, var(--wf-surface) 6.5px);
+  background-size: 16px 8px;
+  background-repeat: repeat-x;
 }

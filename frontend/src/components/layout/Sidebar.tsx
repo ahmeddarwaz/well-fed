@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 import {
   Armchair,
   Bike,
+  ChefHat,
   LayoutDashboard,
   Menu,
   Package,
@@ -11,6 +12,8 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useCart } from '../../context/CartContext';
+import { formatCurrency } from '../../utils/currency';
 
 interface NavItem {
   to: string;
@@ -20,113 +23,129 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
-  { to: '/menu', label: 'Menu & Catégories', icon: UtensilsCrossed },
+  { to: '/menu', label: 'La Carte', icon: UtensilsCrossed },
   { to: '/orders', label: 'Commandes', icon: ShoppingBag },
-  { to: '/tables', label: 'Tables & Réservations', icon: Armchair },
+  { to: '/tables', label: 'Les Tables', icon: Armchair },
   { to: '/deliveries', label: 'Livraisons', icon: Bike },
-  { to: '/inventory', label: 'Inventaire', icon: Package },
+  { to: '/inventory', label: 'Stock', icon: Package },
+  { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
 ];
 
 export function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { totalCount, grandTotal, openDrawer } = useCart();
 
   return (
-    <>
-      <header className="flex items-center justify-between border-b border-[var(--wf-border)] bg-[var(--wf-surface)] px-4 py-3 lg:hidden">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--wf-accent)] text-white">
-            <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-sm font-bold leading-tight text-[var(--wf-ink)]">
-              Well Fed
-            </p>
-            <p className="text-xs text-[var(--wf-ink-muted)]">
-              Gestion Restaurant
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-          aria-expanded={mobileOpen}
-          aria-controls="primary-navigation"
-          className="inline-flex items-center justify-center rounded-lg border border-[var(--wf-border)] bg-[var(--wf-surface)] p-2 text-[var(--wf-ink)] hover:bg-[var(--wf-surface-muted)]"
+    <header className="sticky top-0 z-30 border-b border-[var(--wf-border)] bg-[var(--wf-surface)]/95 shadow-xs backdrop-blur-md">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Brand Logo */}
+        <NavLink
+          to="/menu"
+          className="flex shrink-0 items-center gap-3 focus:outline-none"
         >
-          {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
-      </header>
-
-      {mobileOpen && (
-        <div
-          aria-hidden="true"
-          onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-black/30 lg:hidden"
-        />
-      )}
-
-      <aside
-        id="primary-navigation"
-        aria-label="Navigation principale"
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-[var(--wf-border)] bg-[var(--wf-surface)] transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
-          mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="flex items-center justify-between border-b border-[var(--wf-border)] px-5 py-5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--wf-accent)] text-white shadow-sm">
-              <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EA580C] to-[#E11D48] text-white shadow-sm">
+            <ChefHat className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="leading-tight">
+            <span className="font-display block text-xl font-extrabold tracking-tight text-[var(--wf-ink)]">
+              Well Fed
             </span>
-            <div>
-              <span className="block text-base font-bold tracking-tight text-[var(--wf-ink)]">
-                Well Fed
-              </span>
-              <span className="block text-xs text-[var(--wf-ink-muted)]">
-                Gestion Restaurant
-              </span>
-            </div>
+            <span className="block text-[11px] font-medium tracking-wide text-[var(--wf-ink-muted)]">
+              Saveurs &amp; Bistro
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Fermer le menu"
-            className="rounded-lg p-1.5 text-[var(--wf-ink-muted)] hover:bg-[var(--wf-surface-muted)] lg:hidden"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
+        </NavLink>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
+        {/* Desktop Navigation Tabs */}
+        <nav
+          id="primary-navigation"
+          aria-label="Navigation principale"
+          className="hidden items-center gap-1 lg:flex"
+        >
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
-              onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                `inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all ${
                   isActive
-                    ? 'bg-[var(--wf-accent-soft)] text-[var(--wf-accent-hover)]'
+                    ? 'bg-[var(--wf-accent-soft)] text-[var(--wf-accent-hover)] shadow-2xs ring-1 ring-[#EA580C]/20'
                     : 'text-[var(--wf-ink-muted)] hover:bg-[var(--wf-surface-muted)] hover:text-[var(--wf-ink)]'
                 }`
               }
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">{label}</span>
+              <span>{label}</span>
             </NavLink>
           ))}
         </nav>
 
-        <div className="border-t border-[var(--wf-border)] px-5 py-3 text-xs text-[var(--wf-ink-muted)]">
-          API Spring Boot · /api
+        {/* Right Actions: Cart Drawer Trigger & Mobile Menu */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openDrawer}
+            aria-label={`Ouvrir le panier (${totalCount} articles)`}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--wf-ink)] px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-stone-800 hover:shadow-md"
+          >
+            <ShoppingBag className="h-4 w-4 text-orange-400" aria-hidden="true" />
+            <span className="hidden sm:inline">Panier</span>
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--wf-accent)] px-1.5 py-0.5 text-xs font-bold text-white">
+              {totalCount}
+            </span>
+            {totalCount > 0 && (
+              <span className="hidden font-mono text-xs text-orange-200 xl:inline">
+                · {formatCurrency(grandTotal)}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            className="inline-flex items-center justify-center rounded-xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-2 text-[var(--wf-ink)] transition-colors hover:bg-[var(--wf-surface-muted)] lg:hidden"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
         </div>
-      </aside>
-    </>
+      </div>
+
+      {/* Mobile Dropdown Navigation */}
+      {mobileOpen && (
+        <div
+          id="mobile-navigation"
+          className="border-t border-[var(--wf-border)] bg-[var(--wf-surface)] px-4 py-3 lg:hidden"
+        >
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-[var(--wf-accent-soft)] text-[var(--wf-accent-hover)]'
+                      : 'text-[var(--wf-ink-muted)] hover:bg-[var(--wf-surface-muted)] hover:text-[var(--wf-ink)]'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      )}
+    </header>
   );
 }
