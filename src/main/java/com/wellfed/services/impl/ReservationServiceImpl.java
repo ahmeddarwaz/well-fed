@@ -15,6 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service métier gérant les réservations de salle, la vérification de capacité
+ * des tables et l'annulation automatique des créneaux expirés.
+ */
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -110,6 +114,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .orElseThrow(() -> new EntityNotFoundException("Table non trouvée avec l'id: " + tableId));
     }
 
+    // Règle métier : la table doit être libre et disposer d'une capacité suffisante
     private void verifierTable(TableRestaurant table, Integer nbPersonnes) {
         if (!Boolean.TRUE.equals(table.getDisponible())) {
             throw new BadRequestException("La table " + table.getNumero() + " n'est pas disponible");

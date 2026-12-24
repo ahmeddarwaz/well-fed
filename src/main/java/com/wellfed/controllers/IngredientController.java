@@ -71,13 +71,13 @@ public class IngredientController {
     }
 
     @PutMapping("/{ingredientId}/plat/{platId}")
-    @Operation(summary = "Ajouter un ingrédient à un plat (Pattern 3)", description = "Associe un ingrédient à un plat")
+    @Operation(summary = "Ajouter un ingrédient à un plat", description = "Associe un ingrédient à la recette d'un plat")
     public ResponseEntity<Ingredient> ajouterAuPlat(@PathVariable Long ingredientId, @PathVariable Long platId) {
         return ResponseEntity.ok(ingredientService.ajouterAuPlat(ingredientId, platId));
     }
 
     @DeleteMapping("/{ingredientId}/plat/{platId}")
-    @Operation(summary = "Retirer un ingrédient d'un plat (Pattern 6)", description = "Dissocie un ingrédient d'un plat")
+    @Operation(summary = "Retirer un ingrédient d'un plat", description = "Dissocie un ingrédient de la recette d'un plat")
     public ResponseEntity<Ingredient> retirerDuPlat(@PathVariable Long ingredientId, @PathVariable Long platId) {
         return ResponseEntity.ok(ingredientService.retirerDuPlat(ingredientId, platId));
     }

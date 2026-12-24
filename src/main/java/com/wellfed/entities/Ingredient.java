@@ -39,6 +39,7 @@ public class Ingredient {
     @Column(nullable = false)
     private Double seuilAlerte;
 
+    // Protection contre les références circulaires lors de la sérialisation Jackson (@JsonIgnore)
     @ManyToMany
     @JoinTable(name = "plat_ingredient",
             joinColumns = @JoinColumn(name = "ingredient_id"),

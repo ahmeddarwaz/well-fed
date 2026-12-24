@@ -13,6 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Service métier gérant l'inventaire des matières premières, les seuils d'alerte
+ * et l'association des ingrédients aux fiches techniques des plats.
+ */
 @Service
 @Transactional
 @RequiredArgsConstructor

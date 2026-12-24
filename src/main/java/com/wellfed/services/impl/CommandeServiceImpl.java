@@ -18,6 +18,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service métier gérant le cycle de vie des commandes, la validation des plats
+ * disponibles et le recalcul automatique des totaux.
+ */
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -52,6 +56,7 @@ public class CommandeServiceImpl implements CommandeService {
                     throw new IllegalStateException("Le plat '" + plat.getNom() + "' n'est pas disponible actuellement");
                 }
 
+                // Verrouillage du prix unitaire catalogue et synchronisation bidirectionnelle de la ligne
                 ligne.setPlat(plat);
                 ligne.setCommande(commande);
                 ligne.setPrixUnitaire(plat.getPrix());
@@ -89,6 +94,7 @@ public class CommandeServiceImpl implements CommandeService {
             throw new IllegalArgumentException("La quantité à ajouter doit être strictement positive");
         }
         Commande commande = getCommandeById(commandeId);
+        // Règle métier : la modification des lignes est restreinte au statut EN_ATTENTE
         if (commande.getStatut() != StatutCommande.EN_ATTENTE) {
             throw new IllegalStateException("Impossible de modifier une commande avec le statut: " + commande.getStatut());
         }
@@ -123,6 +129,7 @@ public class CommandeServiceImpl implements CommandeService {
             commande.getLignesCommande().add(nouvelleLigne);
         }
 
+        // Recalcul automatique du total de la commande après mutation de la collection
         recalculerTotal(commande);
         return commandeRepository.save(commande);
     }
@@ -130,6 +137,7 @@ public class CommandeServiceImpl implements CommandeService {
     @Override
     public Commande supprimerLigneCommande(Long commandeId, Long ligneId) {
         Commande commande = getCommandeById(commandeId);
+        // Règle métier : la modification des lignes est restreinte au statut EN_ATTENTE
         if (commande.getStatut() != StatutCommande.EN_ATTENTE) {
             throw new IllegalStateException("Impossible de modifier une commande avec le statut: " + commande.getStatut());
         }
@@ -144,6 +152,7 @@ public class CommandeServiceImpl implements CommandeService {
                 .orElseThrow(() -> new EntityNotFoundException("Ligne de commande non trouvée avec l'id: " + ligneId));
 
         commande.getLignesCommande().remove(ligneASupprimer);
+        // Recalcul automatique du total de la commande après mutation de la collection
         recalculerTotal(commande);
         return commandeRepository.save(commande);
     }

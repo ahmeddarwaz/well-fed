@@ -41,6 +41,7 @@ public class Categorie {
     @Column(length = 255)
     private String description;
 
+    // Protection contre les références circulaires lors de la sérialisation Jackson (@JsonIgnore)
     @OneToMany(mappedBy = "categorie", cascade = CascadeType.ALL)
     @JsonIgnore
     @ToString.Exclude

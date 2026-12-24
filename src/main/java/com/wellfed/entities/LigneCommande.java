@@ -42,6 +42,7 @@ public class LigneCommande {
     @Column(nullable = false)
     private Double sousTotal;
 
+    // Protection contre les références circulaires lors de la sérialisation Jackson (@JsonIgnore)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "commande_id", nullable = false)
     @JsonIgnore

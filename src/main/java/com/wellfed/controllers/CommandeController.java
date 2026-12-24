@@ -36,7 +36,7 @@ public class CommandeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Créer une commande (Pattern 1)", description = "Crée une commande avec ses lignes et persiste en cascade")
+    @Operation(summary = "Créer une commande", description = "Crée une commande avec ses lignes et persiste l'ensemble en cascade")
     public ResponseEntity<Commande> creerCommande(@Valid @RequestBody Commande commande) {
         Commande nouvelle = commandeService.creerCommande(commande);
         return new ResponseEntity<>(nouvelle, HttpStatus.CREATED);
@@ -61,7 +61,7 @@ public class CommandeController {
     }
 
     @PostMapping("/{id}/lignes")
-    @Operation(summary = "Ajouter une ligne de commande (Pattern 3)", description = "Ajoute un plat à une commande active via collection .add()")
+    @Operation(summary = "Ajouter une ligne de commande", description = "Ajoute un plat à une commande en attente et recalcule le total")
     public ResponseEntity<Commande> ajouterLigne(
             @PathVariable Long id,
             @Valid @RequestBody AjoutLigneRequest request) {
@@ -69,7 +69,7 @@ public class CommandeController {
     }
 
     @DeleteMapping("/{id}/lignes/{ligneId}")
-    @Operation(summary = "Supprimer une ligne de commande (Pattern 6)", description = "Supprime un plat de la commande via collection .remove()")
+    @Operation(summary = "Supprimer une ligne de commande", description = "Retire un plat d'une commande en attente et recalcule le total")
     public ResponseEntity<Commande> supprimerLigne(
             @PathVariable Long id,
             @PathVariable Long ligneId) {

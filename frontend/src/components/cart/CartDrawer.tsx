@@ -51,6 +51,7 @@ export function CartDrawer() {
   const [telephone, setTelephone] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [submittedOrderId, setSubmittedOrderId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -200,11 +201,10 @@ export function CartDrawer() {
                 aria-hidden="true"
               />
               <h3 className="mt-3 font-display text-lg font-bold text-stone-900">
-                Commande #{submittedOrderId} confirmée !
+                Commande validée avec succès
               </h3>
               <p className="mt-1 text-sm text-stone-600">
-                Votre commande a été transmise en cuisine. Merci pour votre
-                confiance !
+                Commande #{submittedOrderId} enregistrée et transmise en cuisine.
               </p>
               <button
                 type="button"
@@ -288,7 +288,10 @@ export function CartDrawer() {
 
                       <button
                         type="button"
-                        onClick={() => removeItem(plat.id)}
+                        onClick={() => {
+                          removeItem(plat.id);
+                          setNotice('Article retiré du panier');
+                        }}
                         aria-label={`Supprimer ${plat.nom} du panier`}
                         className="rounded-md p-1 text-stone-400 hover:bg-rose-50 hover:text-rose-600"
                       >
@@ -341,6 +344,14 @@ export function CartDrawer() {
             onSubmit={(e) => void handleCheckout(e)}
             className="space-y-3 border-t border-[var(--wf-border)] bg-[var(--wf-surface)] px-5 py-4"
           >
+            {notice && (
+              <p
+                role="status"
+                className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
+              >
+                {notice}
+              </p>
+            )}
             {error && (
               <p
                 role="alert"
@@ -381,8 +392,8 @@ export function CartDrawer() {
                 className="flex-1 rounded-xl bg-[var(--wf-accent)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[var(--wf-accent-hover)] hover:shadow-md disabled:opacity-60"
               >
                 {submitting
-                  ? 'Envoi en cuisine...'
-                  : `Commander · ${formatCurrency(grandTotal)}`}
+                  ? 'Enregistrement...'
+                  : `Valider la commande · ${formatCurrency(grandTotal)}`}
               </button>
             </div>
           </form>

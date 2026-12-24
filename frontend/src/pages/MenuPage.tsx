@@ -37,10 +37,10 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { useCart } from '../context/CartContext';
 import { formatCurrency } from '../utils/currency';
 import {
-  FOOD_IMAGE_URLS,
+  DISH_IMAGE_FALLBACK,
   getCulinaryTags,
-  getFoodImageUrl,
-} from '../utils/foodImages';
+  resolveDishImage,
+} from '../utils/dishImageResolver';
 import type { Categorie, Plat } from '../types/api';
 
 type DishFilter =
@@ -453,7 +453,7 @@ export function MenuPage() {
       {/* Restaurant Hero Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-stone-900 text-white shadow-lg">
         <img
-          src={FOOD_IMAGE_URLS.fallback}
+          src={DISH_IMAGE_FALLBACK}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover opacity-30"
@@ -472,9 +472,8 @@ export function MenuPage() {
               Fraîche
             </h1>
             <p className="text-sm leading-relaxed text-stone-200/90 sm:text-base">
-              Découvrez nos recettes préparées à la minute avec des produits de
-              saison, à savourer sur place, à emporter ou livrées chaudes chez
-              vous.
+              Consultez la carte du jour, gérez les catégories et les tarifs, ou
+              ajoutez directement les plats au panier.
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
@@ -757,7 +756,7 @@ export function MenuPage() {
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {plats.map((plat) => {
-              const imageUrl = getFoodImageUrl(plat);
+              const imageUrl = resolveDishImage(plat);
               const culinaryTags = getCulinaryTags(plat);
               const inCartQty = getQuantity(plat.id);
 
@@ -774,8 +773,8 @@ export function MenuPage() {
                       loading="lazy"
                       onError={(e) => {
                         const target = e.currentTarget;
-                        if (target.src !== FOOD_IMAGE_URLS.fallback) {
-                          target.src = FOOD_IMAGE_URLS.fallback;
+                        if (!target.src.endsWith(DISH_IMAGE_FALLBACK)) {
+                          target.src = DISH_IMAGE_FALLBACK;
                         }
                       }}
                       className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
@@ -881,7 +880,7 @@ export function MenuPage() {
                           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--wf-accent)] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[var(--wf-accent-hover)] hover:shadow-sm disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
-                          {plat.disponible ? 'Ajouter' : 'Indisponible'}
+                          {plat.disponible ? 'Ajouter au panier' : 'Indisponible'}
                         </button>
                       )}
                     </div>

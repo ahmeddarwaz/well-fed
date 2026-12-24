@@ -41,10 +41,10 @@ describe('App navigation shell (FE-NAV-01)', () => {
     const expectedLinks: Array<{ label: string; href: string }> = [
       { label: 'La Carte', href: '/menu' },
       { label: 'Commandes', href: '/orders' },
-      { label: 'Les Tables', href: '/tables' },
-      { label: 'Livraisons', href: '/deliveries' },
-      { label: 'Stock', href: '/inventory' },
-      { label: 'Tableau de bord', href: '/' },
+      { label: 'Plan des Tables', href: '/tables' },
+      { label: 'Gestion des Livraisons', href: '/deliveries' },
+      { label: 'Stock & Matières Premières', href: '/inventory' },
+      { label: 'Statistiques de Vente', href: '/' },
     ];
 
     for (const { label, href } of expectedLinks) {
@@ -65,10 +65,10 @@ describe('App navigation shell (FE-NAV-01)', () => {
     const routes: Array<{ label: string; path: string; heading: RegExp | string }> = [
       { label: 'La Carte', path: '/menu', heading: /Bienvenue chez Well Fed/i },
       { label: 'Commandes', path: '/orders', heading: 'Commandes' },
-      { label: 'Les Tables', path: '/tables', heading: 'Tables & Réservations' },
-      { label: 'Livraisons', path: '/deliveries', heading: 'Livraisons' },
-      { label: 'Stock', path: '/inventory', heading: 'Inventaire' },
-      { label: 'Tableau de bord', path: '/', heading: 'Tableau de bord' },
+      { label: 'Plan des Tables', path: '/tables', heading: 'Tables & Réservations' },
+      { label: 'Gestion des Livraisons', path: '/deliveries', heading: 'Livraisons' },
+      { label: 'Stock & Matières Premières', path: '/inventory', heading: 'Inventaire' },
+      { label: 'Statistiques de Vente', path: '/', heading: 'Tableau de bord' },
     ];
 
     for (const { label, path, heading } of routes) {

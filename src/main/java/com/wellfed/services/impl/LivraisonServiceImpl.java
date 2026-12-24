@@ -14,6 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Service métier orchestrant le dispatch des livraisons et la disponibilité de la flotte.
+ */
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -71,10 +74,12 @@ public class LivraisonServiceImpl implements LivraisonService {
     @Override
     public Livraison changerStatut(Long id, StatutLivraison statut) {
         Livraison livraison = getLivraisonById(id);
+        // Règle métier : une livraison ne peut passer en cours sans livreur affecté
         if (statut == StatutLivraison.EN_COURS && livraison.getLivreur() == null) {
             throw new BadRequestException("Impossible de démarrer une livraison sans livreur");
         }
         livraison.setStatut(statut);
+        // Libération automatique du livreur dès la clôture de la livraison
         if (statut == StatutLivraison.LIVREE) {
             libererLivreur(livraison);
         }

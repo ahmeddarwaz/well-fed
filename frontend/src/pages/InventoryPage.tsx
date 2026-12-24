@@ -276,10 +276,10 @@ export function InventoryPage() {
       };
       if (editingIngredient) {
         await updateIngredient(editingIngredient.id, payload);
-        setSuccess(`Ingrédient « ${trimmedNom} » mis à jour.`);
+        setSuccess(`Stock mis à jour pour « ${trimmedNom} ».`);
       } else {
         await createIngredient(payload);
-        setSuccess(`Ingrédient « ${trimmedNom} » ajouté au stock.`);
+        setSuccess(`Stock mis à jour : « ${trimmedNom} » ajouté.`);
       }
       setModalOpen(false);
       await reloadActiveView(stockBasOnly, activeSearch);
@@ -580,7 +580,7 @@ export function InventoryPage() {
           )}
         </div>
 
-        {/* Right col: Dish Recipe Composition (Pattern 3 & Pattern 6) */}
+        {/* Panneau latéral : composition des recettes */}
         <aside className="rounded-2xl border border-[var(--wf-border)] bg-[var(--wf-surface)] p-5 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <Link2
@@ -593,8 +593,8 @@ export function InventoryPage() {
           </div>
 
           <p className="mb-4 text-xs text-[var(--wf-ink-muted)]">
-            Sélectionnez un plat pour consulter, associer (Pattern 3) ou retirer
-            (Pattern 6) ses ingrédients.
+            Sélectionnez un plat pour consulter, associer ou retirer ses
+            ingrédients.
           </p>
 
           <div className="space-y-4">

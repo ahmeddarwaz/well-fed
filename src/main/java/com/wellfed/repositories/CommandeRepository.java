@@ -26,19 +26,23 @@ public interface CommandeRepository extends JpaRepository<Commande, Long> {
 
     List<Commande> findByTypeCommande(TypeCommande typeCommande);
 
+    // Requête d'agrégation optimisée avec constructeur de projection DTO pour le reporting des ventes
     @Query("SELECT new com.wellfed.dto.RevenuStatsDTO(COALESCE(SUM(c.total), 0.0), COUNT(c)) FROM Commande c")
     RevenuStatsDTO getRevenuGlobal();
 
+    // Agrégation du chiffre d'affaires bornée sur une fenêtre temporelle (COALESCE garantit 0.0 si vide)
     @Query("SELECT new com.wellfed.dto.RevenuStatsDTO(COALESCE(SUM(c.total), 0.0), COUNT(c)) " +
            "FROM Commande c WHERE c.dateHeureCommande BETWEEN :debut AND :fin")
     RevenuStatsDTO getRevenuBetweenDates(@Param("debut") LocalDateTime debut, @Param("fin") LocalDateTime fin);
 
+    // Classement des plats les plus vendus par volume avec pagination Spring Data
     @Query("SELECT new com.wellfed.dto.TopPlatDTO(lc.plat.nom, SUM(lc.quantite), SUM(lc.sousTotal)) " +
            "FROM Commande c JOIN c.lignesCommande lc " +
            "GROUP BY lc.plat.id, lc.plat.nom " +
            "ORDER BY SUM(lc.quantite) DESC")
     List<TopPlatDTO> findTopPlats(Pageable pageable);
 
+    // Distribution volumétrique des commandes par statut métier
     @Query("SELECT new com.wellfed.dto.StatutCommandeDTO(c.statut, COUNT(c)) " +
            "FROM Commande c GROUP BY c.statut")
     List<StatutCommandeDTO> countCommandesParStatut();

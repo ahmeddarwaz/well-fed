@@ -136,7 +136,7 @@ export function TablesPage() {
     useState<Reservation | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
 
-  // Create Reservation Modal (Pattern 4)
+  // Création de réservation avec association à une table éligible
   const [resCreateOpen, setResCreateOpen] = useState(false);
   const [resNomClient, setResNomClient] = useState('');
   const [resTelephone, setResTelephone] = useState('');
@@ -396,7 +396,7 @@ export function TablesPage() {
     }
   };
 
-  // Reservation Create (Pattern 4)
+  // Création de réservation avec liaison immédiate à la table choisie
   const openCreateReservationModal = () => {
     setResNomClient('');
     setResTelephone('');
@@ -851,7 +851,7 @@ export function TablesPage() {
                   Réservations ({reservations.length})
                 </h2>
                 <p className="text-xs text-[var(--wf-ink-muted)]">
-                  Association Pattern 4 à la création, transition de statut et affectation/désaffectation Pattern 2/5.
+                  Gestion des réservations clients, suivi des statuts et affectation aux tables.
                 </p>
               </div>
             </div>
@@ -1057,7 +1057,7 @@ export function TablesPage() {
                         </div>
                       </div>
 
-                      {/* Pattern 2 / Pattern 5 Table Assignment Bar */}
+                      {/* Barre d'affectation / désaffectation de table */}
                       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--wf-border)] pt-3">
                         <label
                           htmlFor={`assign-table-${res.id}`}
@@ -1208,10 +1208,10 @@ export function TablesPage() {
         </form>
       </Modal>
 
-      {/* Reservation Create Modal (Pattern 4) */}
+      {/* Modale de création de réservation */}
       <Modal
         open={resCreateOpen}
-        title="Nouvelle réservation (Pattern 4)"
+        title="Nouvelle réservation"
         onClose={() => setResCreateOpen(false)}
       >
         <form

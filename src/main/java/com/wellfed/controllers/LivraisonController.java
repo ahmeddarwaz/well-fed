@@ -71,13 +71,13 @@ public class LivraisonController {
     }
 
     @PutMapping("/{livraisonId}/livreur/{livreurId}")
-    @Operation(summary = "Affecter un livreur à une livraison (Pattern 2)", description = "Associe un livreur disponible à une livraison")
+    @Operation(summary = "Affecter un livreur à une livraison", description = "Associe un livreur disponible à une livraison")
     public ResponseEntity<Livraison> affecterLivreur(@PathVariable Long livraisonId, @PathVariable Long livreurId) {
         return ResponseEntity.ok(livraisonService.affecterLivreur(livraisonId, livreurId));
     }
 
     @DeleteMapping("/{livraisonId}/livreur")
-    @Operation(summary = "Désaffecter le livreur d'une livraison (Pattern 5)", description = "Dissocie le livreur de la livraison et le rend disponible")
+    @Operation(summary = "Désaffecter le livreur d'une livraison", description = "Dissocie le livreur de la livraison et le rend disponible")
     public ResponseEntity<Livraison> desaffecterLivreur(@PathVariable Long livraisonId) {
         return ResponseEntity.ok(livraisonService.desaffecterLivreur(livraisonId));
     }

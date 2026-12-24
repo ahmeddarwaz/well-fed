@@ -64,6 +64,7 @@ public class Commande {
     @Column(nullable = false)
     private Double total;
 
+    // Synchronisation bidirectionnelle parent-enfant avec CascadeType.ALL et orphanRemoval
     @Valid
     @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @Builder.Default

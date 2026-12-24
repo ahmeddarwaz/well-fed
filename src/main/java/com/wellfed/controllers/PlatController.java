@@ -82,13 +82,13 @@ public class PlatController {
     }
 
     @PutMapping("/{platId}/categorie/{categorieId}")
-    @Operation(summary = "Affecter un plat à une catégorie (Pattern 2)", description = "Associe un plat à une catégorie spécifique")
+    @Operation(summary = "Affecter un plat à une catégorie", description = "Associe un plat à une catégorie spécifique")
     public ResponseEntity<Plat> affecterPlatACategorie(@PathVariable Long platId, @PathVariable Long categorieId) {
         return ResponseEntity.ok(platService.affecterPlatACategorie(platId, categorieId));
     }
 
     @DeleteMapping("/{platId}/categorie")
-    @Operation(summary = "Désaffecter un plat de sa catégorie (Pattern 5)", description = "Dissocie un plat de sa catégorie actuelle")
+    @Operation(summary = "Désaffecter un plat de sa catégorie", description = "Dissocie un plat de sa catégorie actuelle")
     public ResponseEntity<Plat> desaffecterPlatDeCategorie(@PathVariable Long platId) {
         return ResponseEntity.ok(platService.desaffecterPlatDeCategorie(platId));
     }

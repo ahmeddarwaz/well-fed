@@ -64,8 +64,8 @@ export function createPlat(payload: PlatInput): Promise<Plat> {
 }
 
 export function updatePlat(id: number, payload: PlatUpdateInput): Promise<Plat> {
-  // Backend PlatServiceImpl.modifierPlat intentionally preserves existing categorie;
-  // category changes must use Pattern 2 (assignPlatCategory) or Pattern 5 (unassignPlatCategory).
+  // PlatServiceImpl.modifierPlat conserve la catégorie existante ;
+  // toute réaffectation passe par assignPlatCategory ou unassignPlatCategory.
   return apiRequest<Plat>(`/api/plats/${id}`, {
     method: 'PUT',
     body: JSON.stringify({

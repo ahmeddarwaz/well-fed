@@ -38,6 +38,7 @@ public class TableRestaurant {
     @Column(nullable = false)
     private Boolean disponible = true;
 
+    // Prévention des références circulaires lors de la sérialisation Jackson (@JsonIgnore)
     @OneToMany(mappedBy = "tableRestaurant")
     @JsonIgnore
     @ToString.Exclude

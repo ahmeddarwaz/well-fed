@@ -12,6 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Service métier gérant le catalogue des plats, leurs tarifs et leur rattachement
+ * aux catégories de la carte.
+ */
 @Service
 @Transactional
 @RequiredArgsConstructor

@@ -1,5 +1,6 @@
 {
-  "name": "well-fed-frontend",
+  "name": "well-fed-ui",
+  "description": "Interface utilisateur du système de gestion de restaurant Well Fed",
   "private": true,
   "version": "0.0.1",
   "type": "module",

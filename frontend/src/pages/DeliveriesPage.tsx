@@ -384,7 +384,7 @@ export function DeliveriesPage() {
     }
   };
 
-  // Pattern 2: Assign available courier
+  // Affectation d'un livreur disponible à la livraison
   const handleAssignCourier = async (livraisonId: number) => {
     const rawCourierId = assignDrafts[livraisonId];
     const livreurId = Number(rawCourierId);
@@ -409,7 +409,7 @@ export function DeliveriesPage() {
     }
   };
 
-  // Pattern 5: Unassign courier
+  // Libération et désaffectation du livreur courant
   const handleUnassignCourier = async (livraisonId: number) => {
     setMutatingDeliveryId(livraisonId);
     setError(null);
@@ -597,7 +597,7 @@ export function DeliveriesPage() {
                   Livraisons ({livraisons.length})
                 </h2>
                 <p className="text-xs text-[var(--wf-ink-muted)]">
-                  Suivi indépendant par adresse, statut et affectation livreur (Pattern 2/5).
+                  Suivi par adresse, statut d&apos;expédition et affectation des livreurs.
                 </p>
               </div>
             </div>
@@ -744,7 +744,7 @@ export function DeliveriesPage() {
                         </div>
                       </div>
 
-                      {/* Pattern 2 / Pattern 5 Courier Assignment */}
+                      {/* Affectation et désaffectation du livreur */}
                       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--wf-border)] pt-3">
                         <label
                           htmlFor={`assign-courier-${delivery.id}`}
@@ -782,7 +782,7 @@ export function DeliveriesPage() {
                           aria-label={`Affecter livreur à livraison #${delivery.id}`}
                           className="rounded-lg bg-[var(--wf-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--wf-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          Affecter
+                          Affecter un livreur
                         </button>
                         <button
                           type="button"

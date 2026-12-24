@@ -25,10 +25,10 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/menu', label: 'La Carte', icon: UtensilsCrossed },
   { to: '/orders', label: 'Commandes', icon: ShoppingBag },
-  { to: '/tables', label: 'Les Tables', icon: Armchair },
-  { to: '/deliveries', label: 'Livraisons', icon: Bike },
-  { to: '/inventory', label: 'Stock', icon: Package },
-  { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
+  { to: '/tables', label: 'Plan des Tables', icon: Armchair },
+  { to: '/deliveries', label: 'Gestion des Livraisons', icon: Bike },
+  { to: '/inventory', label: 'Stock & Matières Premières', icon: Package },
+  { to: '/', label: 'Statistiques de Vente', icon: LayoutDashboard, end: true },
 ];
 
 export function Sidebar() {

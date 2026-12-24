@@ -13,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service métier dédié au reporting des ventes et aux agrégations analytiques.
+ */
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor

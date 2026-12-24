@@ -33,6 +33,7 @@ public class Livreur {
     @Column(nullable = false)
     private Boolean disponible = true;
 
+    // Prévention des références circulaires lors de la sérialisation Jackson (@JsonIgnore)
     @OneToMany(mappedBy = "livreur")
     @JsonIgnore
     @ToString.Exclude

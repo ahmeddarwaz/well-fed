@@ -24,7 +24,7 @@ public class ReservationController {
     private final ReservationService reservationService;
 
     @PostMapping
-    @Operation(summary = "Créer une réservation sur une table existante (Pattern 4)", description = "Crée une réservation et l'associe à la table indiquée par tableId")
+    @Operation(summary = "Créer une réservation sur une table existante", description = "Crée une réservation et l'associe à la table indiquée par tableId")
     public ResponseEntity<Reservation> creerReservation(@Valid @RequestBody Reservation reservation,
                                                         @RequestParam Long tableId) {
         return new ResponseEntity<>(reservationService.creerReservation(reservation, tableId), HttpStatus.CREATED);
@@ -83,14 +83,14 @@ public class ReservationController {
     }
 
     @PutMapping("/{reservationId}/table/{tableId}")
-    @Operation(summary = "Affecter une réservation à une table (Pattern 2)", description = "Associe une réservation à une table")
+    @Operation(summary = "Affecter une réservation à une table", description = "Associe une réservation à une table")
     public ResponseEntity<Reservation> affecterReservationATable(@PathVariable Long reservationId,
                                                                  @PathVariable Long tableId) {
         return ResponseEntity.ok(reservationService.affecterReservationATable(reservationId, tableId));
     }
 
     @DeleteMapping("/{reservationId}/table")
-    @Operation(summary = "Désaffecter une réservation de sa table (Pattern 5)", description = "Dissocie une réservation de sa table actuelle")
+    @Operation(summary = "Désaffecter une réservation de sa table", description = "Dissocie une réservation de sa table actuelle")
     public ResponseEntity<Reservation> desaffecterReservationDeTable(@PathVariable Long reservationId) {
         return ResponseEntity.ok(reservationService.desaffecterReservationDeTable(reservationId));
     }

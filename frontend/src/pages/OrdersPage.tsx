@@ -785,7 +785,7 @@ export function OrdersPage() {
                 )}
               </div>
 
-              {/* Add Line Form (Pattern 3) */}
+              {/* Ajout d'une ligne de commande (autorisé au statut EN_ATTENTE) */}
               <form
                 noValidate
                 onSubmit={(e) => void handleAddLine(e)}
@@ -796,7 +796,7 @@ export function OrdersPage() {
                     htmlFor="add-ligne-plat"
                     className="block text-xs font-medium text-[var(--wf-ink-muted)]"
                   >
-                    Ajouter un plat (Pattern 3)
+                    Ajouter un plat à la commande
                   </label>
                   <select
                     id="add-ligne-plat"
@@ -856,10 +856,10 @@ export function OrdersPage() {
         </div>
       )}
 
-      {/* POS New Order Modal (Pattern 1 Cascade) */}
+      {/* Modale de prise de commande POS */}
       <Modal
         open={posOpen}
-        title="Nouvelle commande (POS)"
+        title="Nouvelle commande"
         onClose={() => setPosOpen(false)}
         maxWidth="max-w-2xl"
       >
